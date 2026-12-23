@@ -3,7 +3,37 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Прогноз анилиновой точки — метод Umberto</title>
+
+  <title>Прогноз анилиновой точки моторных масел (метод Umberto) | Aniline point calculator</title>
+  <meta name="description" content="Калькулятор прогноза анилиновой точки моторных масел по FTIR (A722), Noack и KV100. Aniline point prediction for motor oils: regression models, prediction intervals, leverage.">
+  <meta name="keywords" content="анилиновая точка, моторное масло, FTIR, Noack, KV100, регрессия, aniline point, motor oil, engine oil, FTIR, regression model, base oil, lubricants">
+  <meta name="author" content="UmbertoKavalli">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://umbertokavalli.github.io/Umberto/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Прогноз анилиновой точки моторных масел (метод Umberto)">
+  <meta property="og:description" content="Aniline point prediction for motor oils from FTIR A722, Noack and KV100.">
+  <meta property="og:url" content="https://umbertokavalli.github.io/Umberto/">
+  <meta property="og:locale" content="ru_RU">
+
+  <!-- Верификация Google Search Console: раскомментируйте и вставьте свой код
+  <meta name="google-site-verification" content="ваш_код">
+  -->
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "Прогноз анилиновой точки моторных масел (метод Umberto)",
+    "alternateName": "Motor oil aniline point calculator",
+    "url": "https://umbertokavalli.github.io/Umberto/",
+    "applicationCategory": "ScientificApplication",
+    "inLanguage": "ru",
+    "description": "Прогноз анилиновой точки моторных масел по A722 (FTIR), Noack и KV100. Aniline point prediction for motor oils."
+  }
+  </script>
+
   <style>
     body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
     label { display: block; margin-top: 14px; }
@@ -23,6 +53,7 @@
     td { border-bottom: 1px solid #eee; padding: 4px 2px; }
     td:last-child { text-align: right; font-weight: 600; }
     .note { color: #666; font-size: 14px; margin-top: 6px; }
+    .sub { color: #555; margin-top: 0; }
     details { margin-top: 14px; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; }
     summary { cursor: pointer; font-weight: 600; }
     small { color: #666; }
@@ -30,7 +61,10 @@
 </head>
 <body>
   <h1>Прогноз анилиновой точки моторных масел</h1>
+  <p class="sub" lang="en">Aniline point prediction for motor oils (Umberto method): FTIR A722, Noack volatility, KV100 viscosity.</p>
   <p>Метод Umberto. Показаны обе модели, A722+Noack и A722+KV100; рекомендованная выделена рамкой.</p>
+
+  <div class="banner b-mid">Важно: модели применимы только для данных анализов лаборатории УРЦ ТЭиД, полученных на одном образце.</div>
 
   <label>A722 (FTIR-пик при 722 см⁻¹)
     <input id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
@@ -51,12 +85,12 @@
 
   <details>
     <summary>Модель A722+Noack</summary>
-    <p>Таблица рассчитывает прогноз анилиновой точки (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и испаряемости Noack, %. Модель построена на 23 калибровочных маслах методом линейной регрессии: AP_pred = 71.467 + 52.980 × A722 − 0.745 × Noack. Метрики: R² = 0.955; остаточная СО = 1.09 °C; LOOCV MAE = 0.96 °C; LOOCV RMSE = 1.17 °C. Модель применима для обычных масел на базовых маслах I–III групп: не на регенерированной базе, не на эстерах, без добавления алкилированных нафталинов (AN) и не полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ на одном образце и лежать в диапазоне калибровки: A722 0.85–1.14; Noack 5.6–14.6%.</p>
+    <p>Таблица рассчитывает прогноз анилиновой точки (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и испаряемости Noack, %. Модель построена на 23 калибровочных маслах методом линейной регрессии: AP_pred = 71.467 + 52.980 × A722 − 0.745 × Noack. Метрики: R² = 0.955; остаточная СО = 1.09 °C; LOOCV MAE = 0.96 °C; LOOCV RMSE = 1.17 °C. Модель применима для обычных масел на базовых маслах I–III групп: не на регенерированной базе, не на эстерах, без добавления алкилированных нафталинов (AN) и не полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ ТЭиД на одном образце и лежать в диапазоне калибровки: A722 0.85–1.14; Noack 5.6–14.6%.</p>
   </details>
 
   <details>
     <summary>Модель A722+KV100</summary>
-    <p>Таблица рассчитывает прогноз анилиновой точки (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и вязкости KV100 при 100 °C, мм²/с. Модель построена на 27 калибровочных маслах методом линейной регрессии: AP_pred = 37.096 + 75.977 × A722 + 0.306 × KV100. Метрики: R² = 0.939; остаточная СО = 1.65 °C; LOOCV MAE = 1.51 °C; LOOCV RMSE = 1.76 °C. Модель применима для обычных масел на базовых маслах I–III групп, включая низковязкие масла и один образец на регенерированной базе; при этом регенерированная база представлена единственной точкой, поэтому прогноз для неё следует считать ориентировочным. Модель не предназначена для масел на эстерах, с добавлением алкилированных нафталинов (AN) и полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ на одном образце и лежать в диапазоне калибровки: A722 0.78–1.14; KV100 5.06–15.11 мм²/с. Максимальный рычаг h₀ в калибровке = 0.403; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный.</p>
+    <p>Таблица рассчитывает прогноз анилиновой точки (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и вязкости KV100 при 100 °C, мм²/с. Модель построена на 27 калибровочных маслах методом линейной регрессии: AP_pred = 37.096 + 75.977 × A722 + 0.306 × KV100. Метрики: R² = 0.939; остаточная СО = 1.65 °C; LOOCV MAE = 1.51 °C; LOOCV RMSE = 1.76 °C. Модель применима для обычных масел на базовых маслах I–III групп, включая низковязкие масла и один образец на регенерированной базе; при этом регенерированная база представлена единственной точкой, поэтому прогноз для неё следует считать ориентировочным. Модель не предназначена для масел на эстерах, с добавлением алкилированных нафталинов (AN) и полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ ТЭиД на одном образце и лежать в диапазоне калибровки: A722 0.78–1.14; KV100 5.06–15.11 мм²/с. Максимальный рычаг h₀ в калибровке = 0.403; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный.</p>
   </details>
 
   <p><small>PI95 — интервал предсказания для нового индивидуального масла, а не доверительный интервал среднего отклика.</small></p>
