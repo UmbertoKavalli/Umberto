@@ -28,6 +28,7 @@
     "name": "Прогноз анилиновой точки моторных масел (метод Umberto)",
     "alternateName": "Motor oil aniline point calculator",
     "url": "https://umbertokavalli.github.io/Umberto/",
+    "sameAs": "https://github.com/UmbertoKavalli/Umberto",
     "applicationCategory": "ScientificApplication",
     "inLanguage": "ru",
     "description": "Прогноз анилиновой точки моторных масел по A722 (FTIR), Noack и KV100. Aniline point prediction for motor oils."
@@ -57,6 +58,8 @@
     details { margin-top: 14px; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; }
     summary { cursor: pointer; font-weight: 600; }
     small { color: #666; }
+    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #ddd; font-size: 14px; color: #555; }
+    footer a { color: #0b57d0; }
   </style>
 </head>
 <body>
@@ -94,6 +97,11 @@
   </details>
 
   <p><small>PI95 — интервал предсказания для нового индивидуального масла, а не доверительный интервал среднего отклика.</small></p>
+
+  <footer>
+    Подробности о моделях, данные и исходные файлы смотрите в репозитории:
+    <a href="https://github.com/UmbertoKavalli/Umberto" target="_blank" rel="noopener">github.com/UmbertoKavalli/Umberto</a>
+  </footer>
 
   <script>
     const EPS = 1e-7;
