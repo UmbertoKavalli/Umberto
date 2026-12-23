@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Прогноз анилиновой точки — метод Umberto</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 620px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
+    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
     label { display: block; margin-top: 14px; }
     input { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
     button { margin-top: 18px; padding: 10px 18px; font-size: 16px; cursor: pointer; }
@@ -16,12 +16,14 @@
     .ok { color: #2e7d32; margin-top: 10px; }
     .mid { color: #b26a00; margin-top: 10px; }
     h2 { margin-bottom: 0; font-size: 18px; }
+    details { margin-top: 14px; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; }
+    summary { cursor: pointer; font-weight: 600; }
     small { color: #666; }
   </style>
 </head>
 <body>
   <h1>Прогноз анилиновой точки моторных масел</h1>
-  <p>Метод Umberto. Модель выбирается автоматически по применимости.</p>
+  <p>Метод Umberto. Модель (A722+Noack или A722+KV100) выбирается автоматически по применимости.</p>
 
   <label>A722 (FTIR-пик при 722 см⁻¹)
     <input id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
@@ -36,28 +38,33 @@
 
   <div id="out"></div>
 
-  <p><small>
-    Noack-модель: AP = 71.4670 + 52.9796·A722 − 0.7449·Noack (n = 23, s = 1.091 °C, LOOCV RMSE = 1.17 °C).<br>
-    KV100-модель: AP = 37.3233 + 75.7782·A722 + 0.3047·KV100 (n = 28, s = 1.619 °C, LOOCV RMSE = 1.72 °C).<br>
-    Модели не предназначены для масел на регенерированной базе. PI95 — интервал предсказания для нового
-    индивидуального масла, а не доверительный интервал среднего отклика.
-  </small></p>
+  <details>
+    <summary>Модель A722+Noack</summary>
+    <p>Таблица рассчитывает прогноз анилиновой точки (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и испаряемости Noack, %. Модель построена на 23 калибровочных маслах методом линейной регрессии: AP_pred = 71.467 + 52.980 × A722 − 0.745 × Noack. Метрики: R² = 0.955; остаточная СО = 1.09 °C; LOOCV MAE = 0.96 °C; LOOCV RMSE = 1.17 °C. Модель применима для обычных масел на базовых маслах I–III групп: не на регенерированной базе, не на эстерах, без добавления алкилированных нафталинов (AN) и не полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ на одном образце и лежать в диапазоне калибровки: A722 0.85–1.14; Noack 5.6–14.6%.</p>
+  </details>
+
+  <details>
+    <summary>Модель A722+KV100</summary>
+    <p>Таблица рассчитывает прогноз анилиновой точки (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и вязкости KV100 при 100 °C, мм²/с. Модель построена на 28 калибровочных маслах методом линейной регрессии: AP_pred = 37.323 + 75.778 × A722 + 0.305 × KV100. Метрики: R² = 0.944; остаточная СО = 1.62 °C; LOOCV MAE = 1.46 °C; LOOCV RMSE = 1.72 °C. Модель применима для обычных масел на базовых маслах I–III групп, включая низковязкие масла и один образец на регенерированной базе; при этом регенерированная база представлена единственной точкой, поэтому прогноз для неё следует считать ориентировочным. Модель не предназначена для масел на эстерах, с добавлением алкилированных нафталинов (AN) и полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ на одном образце и лежать в диапазоне калибровки: A722 0.78–1.14; KV100 5.06–15.11 мм²/с. Максимальный рычаг h₀ в калибровке = 0.354; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный.</p>
+  </details>
+
+  <p><small>PI95 — интервал предсказания для нового индивидуального масла, а не доверительный интервал среднего отклика.</small></p>
 
   <script>
     const EPS = 1e-7;
     const MODELS = {
-      Noack: {
+      'A722+Noack': {
         beta: [71.4670120642, 52.9796251798, -0.7448792197],
         s: 1.0909968153, t: 2.0859634473, hmax: 0.3519355044,
-        aR: [0.85, 1.14], xR: [5.6, 14.6], unit: '%',
+        aR: [0.85, 1.14], xR: [5.6, 14.6],
         M: [[29.34267601827256, -24.336163924054624, -0.4586197191941958],
             [-24.336163924054624, 20.708570474470317, 0.33158821422141505],
             [-0.4586197191941957, 0.33158821422141493, 0.012100398407990006]]
       },
-      KV100: {
+      'A722+KV100': {
         beta: [37.32329188, 75.77820213, 0.30468460],
         s: 1.6194774185, t: 2.0595385528, hmax: 0.3537701687,
-        aR: [0.78, 1.14], xR: [5.06, 15.11], unit: 'мм²/с', aMaxApply: 1.15,
+        aR: [0.78, 1.14], xR: [5.06, 15.11], aMaxApply: 1.15,
         M: [[5.807679550056933, -5.9384043675754405, 0.012238162140157712],
             [-5.938404367575464, 6.824294537192396, -0.07926249431112416],
             [0.012238162140159761, -0.07926249431112621, 0.006245874012785925]]
@@ -78,8 +85,7 @@
       const delta = m.t * m.s * Math.sqrt(1 + h);
       const inRange = !(a < m.aR[0] || a > m.aR[1] || x < m.xR[0] || x > m.xR[1]) &&
                       !(m.aMaxApply && a > m.aMaxApply);
-      const hBelow = h < m.hmax - EPS;
-      return { name, ap, h, delta, inRange, hBelow, hmax: m.hmax, unit: m.unit };
+      return { name, ap, h, delta, inRange, hBelow: h < m.hmax - EPS, hmax: m.hmax };
     }
 
     function calc() {
@@ -89,36 +95,30 @@
         out.innerHTML = '<p class="warn">Введите A722 и хотя бы одно из значений: Noack или KV100.</p>';
         return;
       }
-
       const res = [];
-      if (n !== null && !isNaN(n)) res.push(evaluate('Noack', a, n));
-      if (kv !== null && !isNaN(kv)) res.push(evaluate('KV100', a, kv));
+      if (n !== null && !isNaN(n)) res.push(evaluate('A722+Noack', a, n));
+      if (kv !== null && !isNaN(kv)) res.push(evaluate('A722+KV100', a, kv));
 
-      // приоритет: Noack, затем KV100
       const chosen = res.find(r => r.inRange && r.hBelow);
-
       let html = '';
       if (chosen) {
-        html += '<h2>Выбрана модель: ' + chosen.name + '</h2>' +
-          '<table>' +
+        html += '<h2>Выбрана модель: ' + chosen.name + '</h2><table>' +
           '<tr><td>AP_pred</td><td>' + chosen.ap.toFixed(2) + ' °C</td></tr>' +
           '<tr><td>PI95</td><td>' + (chosen.ap - chosen.delta).toFixed(2) + ' … ' + (chosen.ap + chosen.delta).toFixed(2) + ' °C</td></tr>' +
           '<tr><td>± Delta95</td><td>' + chosen.delta.toFixed(2) + ' °C</td></tr>' +
-          '<tr><td>Leverage h0</td><td>' + chosen.h.toFixed(4) + ' (макс. ' + chosen.hmax.toFixed(4) + ')</td></tr>' +
+          '<tr><td>Leverage h₀</td><td>' + chosen.h.toFixed(4) + ' (макс. ' + chosen.hmax.toFixed(4) + ')</td></tr>' +
           '</table><div class="ok">Диапазоны входов в норме, h₀ ниже максимума калибровки.</div>';
+        if (chosen.name === 'A722+KV100')
+          html += '<div class="mid">Для масел на регенерированной базе прогноз ориентировочный.</div>';
       } else {
         html += '<h2>Прогноз не выдаётся</h2><div class="warn">Ни одна модель не применима.</div>';
       }
-
       html += '<h2 style="margin-top:20px">Проверка применимости</h2><table>';
       res.forEach(r => {
-        html += '<tr><td>' + r.name + ': диапазоны входов</td><td>' +
-          (r.inRange ? 'в пределах' : 'экстраполяция') + '</td></tr>' +
-          '<tr><td>' + r.name + ': h₀ = ' + r.h.toFixed(4) + '</td><td>' +
-          (r.hBelow ? 'ниже максимума' : 'на границе или выше') + '</td></tr>';
+        html += '<tr><td>' + r.name + ': диапазоны входов</td><td>' + (r.inRange ? 'в пределах' : 'экстраполяция') + '</td></tr>' +
+          '<tr><td>' + r.name + ': h₀ = ' + r.h.toFixed(4) + '</td><td>' + (r.hBelow ? 'ниже максимума' : 'на границе или выше') + '</td></tr>';
       });
-      html += '</table>';
-      out.innerHTML = html;
+      out.innerHTML = html + '</table>';
     }
   </script>
 </body>
