@@ -5,17 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Прогноз анилиновой точки — метод Umberto</title>
   <style>
-    body { font-family: system-ui, sans-serif; max-width: 640px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
+    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
     label { display: block; margin-top: 14px; }
-    input { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+    input[type=text] { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+    .chk { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; }
     button { margin-top: 18px; padding: 10px 18px; font-size: 16px; cursor: pointer; }
-    table { border-collapse: collapse; margin-top: 16px; width: 100%; }
-    td { border-bottom: 1px solid #ddd; padding: 6px 4px; }
+    .banner { margin-top: 20px; padding: 10px 14px; border-radius: 6px; font-weight: 600; }
+    .b-ok { background: #e8f5e9; color: #1b5e20; }
+    .b-mid { background: #fff3e0; color: #8a4b00; }
+    .b-bad { background: #ffebee; color: #b00020; }
+    .card { margin-top: 14px; border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; }
+    .card.best { border: 2px solid #2e7d32; background: #f6fbf6; }
+    .card.best.caveat { border-color: #e08a00; background: #fffaf0; }
+    .card h3 { margin: 0 0 4px; font-size: 17px; }
+    .tag { font-size: 13px; font-weight: 600; margin-left: 8px; }
+    table { border-collapse: collapse; width: 100%; }
+    td { border-bottom: 1px solid #eee; padding: 4px 2px; }
     td:last-child { text-align: right; font-weight: 600; }
-    .warn { color: #b00020; margin-top: 10px; }
-    .ok { color: #2e7d32; margin-top: 10px; }
-    .mid { color: #b26a00; margin-top: 10px; }
-    h2 { margin-bottom: 0; font-size: 18px; }
+    .note { color: #666; font-size: 14px; margin-top: 6px; }
     details { margin-top: 14px; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; }
     summary { cursor: pointer; font-weight: 600; }
     small { color: #666; }
@@ -23,7 +30,7 @@
 </head>
 <body>
   <h1>Прогноз анилиновой точки моторных масел</h1>
-  <p>Метод Umberto. Модель (A722+Noack или A722+KV100) выбирается автоматически по применимости.</p>
+  <p>Метод Umberto. Показаны обе модели, A722+Noack и A722+KV100; рекомендованная выделена рамкой.</p>
 
   <label>A722 (FTIR-пик при 722 см⁻¹)
     <input id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
@@ -33,6 +40,10 @@
   </label>
   <label>KV100, мм²/с (8.15, а не 0.0815)
     <input id="kv100" type="text" inputmode="decimal" placeholder="например, 8.15">
+  </label>
+  <label class="chk">
+    <input id="excl" type="checkbox">
+    <span>Масло на эстерах, с алкилированными нафталинами (AN) или полностью синтетическое на 100% GTL/PAO</span>
   </label>
   <button onclick="calc()">Рассчитать</button>
 
@@ -56,7 +67,7 @@
       'A722+Noack': {
         beta: [71.4670120642, 52.9796251798, -0.7448792197],
         s: 1.0909968153, t: 2.0859634473, hmax: 0.3519355044,
-        aR: [0.85, 1.14], xR: [5.6, 14.6],
+        aR: [0.85, 1.14], xR: [5.6, 14.6], unit: '%',
         M: [[29.34267601827256, -24.336163924054624, -0.4586197191941958],
             [-24.336163924054624, 20.708570474470317, 0.33158821422141505],
             [-0.4586197191941957, 0.33158821422141493, 0.012100398407990006]]
@@ -64,61 +75,104 @@
       'A722+KV100': {
         beta: [37.32329188, 75.77820213, 0.30468460],
         s: 1.6194774185, t: 2.0595385528, hmax: 0.3537701687,
-        aR: [0.78, 1.14], xR: [5.06, 15.11], aMaxApply: 1.15,
+        aR: [0.78, 1.14], xR: [5.06, 15.11], unit: 'мм²/с',
         M: [[5.807679550056933, -5.9384043675754405, 0.012238162140157712],
             [-5.938404367575464, 6.824294537192396, -0.07926249431112416],
             [0.012238162140159761, -0.07926249431112621, 0.006245874012785925]]
       }
     };
+    const STATUS_TEXT = {
+      ok: 'h₀ в норме',
+      caveat: 'h₀ в зоне оговорки: интервал ориентировочный',
+      bad: 'h₀ выше 2× максимума калибровки',
+      none: 'нет значения или вне диапазона калибровки'
+    };
 
     function val(id) {
       const s = document.getElementById(id).value.trim().replace(',', '.');
-      return s === '' ? null : parseFloat(s);
+      if (s === '') return null;
+      const v = parseFloat(s);
+      return isNaN(v) ? null : v;
     }
 
     function evaluate(name, a, x) {
       const m = MODELS[name];
+      if (x === null) return { name, status: 'none', missing: true };
       const v = [1, a, x];
       const ap = v[0]*m.beta[0] + v[1]*m.beta[1] + v[2]*m.beta[2];
       let h = 0;
       for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) h += v[i] * m.M[i][j] * v[j];
       const delta = m.t * m.s * Math.sqrt(1 + h);
-      const inRange = !(a < m.aR[0] || a > m.aR[1] || x < m.xR[0] || x > m.xR[1]) &&
-                      !(m.aMaxApply && a > m.aMaxApply);
-      return { name, ap, h, delta, inRange, hBelow: h < m.hmax - EPS, hmax: m.hmax };
+      const inRange = !(a < m.aR[0] || a > m.aR[1] || x < m.xR[0] || x > m.xR[1]);
+      let status;
+      if (!inRange) status = 'none';
+      else if (h <= m.hmax + EPS) status = 'ok';
+      else if (h <= 2 * m.hmax) status = 'caveat';
+      else status = 'bad';
+      return { name, ap, h, delta, status, hmax: m.hmax, inRange };
+    }
+
+    function decide(N, K) {
+      const n = N.status, k = K.status;
+      if (n === 'ok') return { pick: N, caveat: false, reason: (k === 'ok') ? 'Обе модели допустимы, выбрана A722+Noack: её интервал уже.' : 'Входы Noack в диапазоне, h₀ в норме.' };
+      if (n === 'caveat') {
+        if (k === 'ok') return { pick: K, caveat: false, reason: 'h₀ у A722+Noack в зоне оговорки, а у A722+KV100 в норме.' };
+        if (k === 'caveat') return { pick: null, reason: 'Обе модели в зоне оговорки.' };
+        return { pick: N, caveat: true, reason: 'h₀ у A722+Noack в зоне оговорки, A722+KV100 не подходит.' };
+      }
+      if (n === 'bad') {
+        if (k === 'ok') return { pick: K, caveat: false, reason: 'A722+Noack отклонена (h₀ > 2× максимума), выбрана A722+KV100.' };
+        if (k === 'caveat') return { pick: K, caveat: true, reason: 'A722+Noack отклонена, A722+KV100 в зоне оговорки.' };
+        return { pick: null, reason: 'h₀ вне допустимой зоны, а вторая модель не подходит.' };
+      }
+      if (k === 'ok') return { pick: K, caveat: false, reason: 'Noack нет или вне диапазона, A722+KV100 в норме.' };
+      if (k === 'caveat') return { pick: K, caveat: true, reason: 'Noack нет или вне диапазона, A722+KV100 в зоне оговорки.' };
+      return { pick: null, reason: 'Нет модели с входами в диапазоне калибровки и допустимым h₀.' };
+    }
+
+    function card(r, d) {
+      const isBest = d.pick && d.pick.name === r.name;
+      const cls = 'card' + (isBest ? ' best' : '') + (isBest && d.caveat ? ' caveat' : '');
+      let tag = '';
+      if (isBest) tag = '<span class="tag" style="color:' + (d.caveat ? '#b26a00' : '#2e7d32') + '">' +
+                        (d.caveat ? '★ рекомендуется, с оговоркой' : '★ рекомендуется') + '</span>';
+      let h = '<div class="' + cls + '"><h3>' + r.name + tag + '</h3>';
+      if (r.missing) return h + '<div class="note">Значение не введено.</div></div>';
+      h += '<table>' +
+        '<tr><td>AP_pred</td><td>' + r.ap.toFixed(2) + ' °C</td></tr>' +
+        '<tr><td>PI95</td><td>' + (r.ap - r.delta).toFixed(2) + ' … ' + (r.ap + r.delta).toFixed(2) + ' °C</td></tr>' +
+        '<tr><td>± Delta95</td><td>' + r.delta.toFixed(2) + ' °C</td></tr>' +
+        '<tr><td>Leverage h₀</td><td>' + r.h.toFixed(4) + ' (макс. ' + r.hmax.toFixed(4) + ')</td></tr>' +
+        '</table><div class="note">' + STATUS_TEXT[r.status] +
+        (r.inRange ? '' : ' (экстраполяция)') + '</div></div>';
+      return h;
     }
 
     function calc() {
-      const a = val('a722'), n = val('noack'), kv = val('kv100');
       const out = document.getElementById('out');
-      if (a === null || isNaN(a) || (n === null && kv === null)) {
-        out.innerHTML = '<p class="warn">Введите A722 и хотя бы одно из значений: Noack или KV100.</p>';
+      const a = val('a722'), n = val('noack'), kv = val('kv100');
+      if (document.getElementById('excl').checked) {
+        out.innerHTML = '<div class="banner b-bad">Модели не применять: эстеры, AN или 100% GTL/PAO.</div>';
         return;
       }
-      const res = [];
-      if (n !== null && !isNaN(n)) res.push(evaluate('A722+Noack', a, n));
-      if (kv !== null && !isNaN(kv)) res.push(evaluate('A722+KV100', a, kv));
-
-      const chosen = res.find(r => r.inRange && r.hBelow);
-      let html = '';
-      if (chosen) {
-        html += '<h2>Выбрана модель: ' + chosen.name + '</h2><table>' +
-          '<tr><td>AP_pred</td><td>' + chosen.ap.toFixed(2) + ' °C</td></tr>' +
-          '<tr><td>PI95</td><td>' + (chosen.ap - chosen.delta).toFixed(2) + ' … ' + (chosen.ap + chosen.delta).toFixed(2) + ' °C</td></tr>' +
-          '<tr><td>± Delta95</td><td>' + chosen.delta.toFixed(2) + ' °C</td></tr>' +
-          '<tr><td>Leverage h₀</td><td>' + chosen.h.toFixed(4) + ' (макс. ' + chosen.hmax.toFixed(4) + ')</td></tr>' +
-          '</table><div class="ok">Диапазоны входов в норме, h₀ ниже максимума калибровки.</div>';
-        if (chosen.name === 'A722+KV100')
-          html += '<div class="mid">Для масел на регенерированной базе прогноз ориентировочный.</div>';
-      } else {
-        html += '<h2>Прогноз не выдаётся</h2><div class="warn">Ни одна модель не применима.</div>';
+      if (a === null || (n === null && kv === null)) {
+        out.innerHTML = '<div class="banner b-bad">Введите A722 и хотя бы одно из значений: Noack или KV100.</div>';
+        return;
       }
-      html += '<h2 style="margin-top:20px">Проверка применимости</h2><table>';
-      res.forEach(r => {
-        html += '<tr><td>' + r.name + ': диапазоны входов</td><td>' + (r.inRange ? 'в пределах' : 'экстраполяция') + '</td></tr>' +
-          '<tr><td>' + r.name + ': h₀ = ' + r.h.toFixed(4) + '</td><td>' + (r.hBelow ? 'ниже максимума' : 'на границе или выше') + '</td></tr>';
-      });
-      out.innerHTML = html + '</table>';
+      const N = evaluate('A722+Noack', a, n);
+      const K = evaluate('A722+KV100', a, kv);
+      const d = decide(N, K);
+
+      let banner;
+      if (!d.pick) banner = '<div class="banner b-bad">Прогноз не рекомендуется. ' + d.reason + '</div>';
+      else if (d.caveat) banner = '<div class="banner b-mid">Рекомендуется ' + d.pick.name + ' с оговоркой, интервал ориентировочный. ' + d.reason + '</div>';
+      else banner = '<div class="banner b-ok">Рекомендуется ' + d.pick.name + '. ' + d.reason + '</div>';
+
+      let extra = '';
+      if (d.pick && d.pick.name === 'A722+KV100')
+        extra = '<div class="note">Для масел на регенерированной базе прогноз A722+KV100 ориентировочный.</div>';
+
+      out.innerHTML = banner + card(N, d) + card(K, d) + extra;
     }
   </script>
 </body>
