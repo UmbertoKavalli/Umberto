@@ -2,10 +2,82 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8">
-  <title>Прогноз анилиновой точки моторных масел</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Прогноз анилиновой точки — метод Umberto</title>
+  <style>
+    body { font-family: system-ui, sans-serif; max-width: 560px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
+    label { display: block; margin-top: 14px; }
+    input { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
+    button { margin-top: 18px; padding: 10px 18px; font-size: 16px; cursor: pointer; }
+    table { border-collapse: collapse; margin-top: 20px; width: 100%; }
+    td { border-bottom: 1px solid #ddd; padding: 6px 4px; }
+    td:last-child { text-align: right; font-weight: 600; }
+    .warn { color: #b00020; margin-top: 8px; }
+    .ok { color: #2e7d32; margin-top: 8px; }
+    small { color: #666; }
+  </style>
 </head>
 <body>
-  <h1>Прогноз анилиновой точки моторных масел по методу Umberto</h1>
-  <p>Скоро здесь будет калькулятор.</p>
+  <h1>Прогноз анилиновой точки моторных масел</h1>
+  <p>Метод Umberto, модель на 23 маслах (OLS: A722, Noack)</p>
+
+  <label>A722 (FTIR-пик при 722 см⁻¹)
+    <input id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
+  </label>
+  <label>Noack, % (например, 10.3, а не 0.103)
+    <input id="noack" type="text" inputmode="decimal" placeholder="например, 10.3">
+  </label>
+  <button onclick="calc()">Рассчитать</button>
+
+  <div id="out"></div>
+
+  <p><small>
+    AP_pred = 71.4670120642 + 52.9796251798·A722 − 0.7448792197·Noack.<br>
+    Для обычных моторных масел на первичных базах. Не предназначена для масел на регенерированной базе.
+    PI95 — интервал предсказания для нового индивидуального масла, а не доверительный интервал среднего отклика.
+    R² = 0.9553, s = 1.091 °C, LOOCV RMSE = 1.17 °C.
+  </small></p>
+
+  <script>
+    const BETA = [71.4670120642, 52.9796251798, -0.7448792197];
+    const S = 1.0909968153, T_CRIT = 2.0859634473, H_MAX = 0.3519355044;
+    const A_RANGE = [0.85, 1.14], N_RANGE = [5.6, 14.6];
+    // M = (X^T X)^-1, пересчитывать при изменении калибровочной выборки
+    const M = [
+      [29.34267601827256, -24.336163924054624, -0.4586197191941958],
+      [-24.336163924054624, 20.708570474470317, 0.33158821422141505],
+      [-0.4586197191941957, 0.33158821422141493, 0.012100398407990006]
+    ];
+
+    function num(id) { return parseFloat(document.getElementById(id).value.replace(',', '.')); }
+
+    function calc() {
+      const a = num('a722'), n = num('noack');
+      const out = document.getElementById('out');
+      if (isNaN(a) || isNaN(n)) { out.innerHTML = '<p class="warn">Введите оба значения.</p>'; return; }
+
+      const x = [1, a, n];
+      const ap = x[0]*BETA[0] + x[1]*BETA[1] + x[2]*BETA[2];
+      let h = 0;
+      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) h += x[i] * M[i][j] * x[j];
+      const delta = T_CRIT * S * Math.sqrt(1 + h);
+
+      const warns = [];
+      if (a < A_RANGE[0] || a > A_RANGE[1]) warns.push('A722 вне диапазона калибровки (' + A_RANGE.join('–') + ').');
+      if (n < N_RANGE[0] || n > N_RANGE[1]) warns.push('Noack вне диапазона калибровки (' + N_RANGE.join('–') + ' %).');
+      if (n > 0 && n < 1) warns.push('Noack похож на долю: введите в процентах (10.3, а не 0.103).');
+      if (h > H_MAX) warns.push('Leverage выше максимума в калибровке: это экстраполяция, прогноз ненадёжен.');
+
+      out.innerHTML =
+        '<table>' +
+        '<tr><td>AP_pred</td><td>' + ap.toFixed(2) + ' °C</td></tr>' +
+        '<tr><td>PI95</td><td>' + (ap - delta).toFixed(2) + ' … ' + (ap + delta).toFixed(2) + ' °C</td></tr>' +
+        '<tr><td>± Delta95</td><td>' + delta.toFixed(2) + ' °C</td></tr>' +
+        '<tr><td>Leverage h0</td><td>' + h.toFixed(4) + ' (макс. в калибровке ' + H_MAX.toFixed(4) + ')</td></tr>' +
+        '</table>' +
+        (warns.length ? warns.map(w => '<div class="warn">⚠ ' + w + '</div>').join('')
+                      : '<div class="ok">Точка внутри области калибровки.</div>');
+    }
+  </script>
 </body>
 </html>
