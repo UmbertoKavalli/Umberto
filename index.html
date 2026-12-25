@@ -1,221 +1,494 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 
-  <title>Прогноз анилиновой точки моторных масел (метод Umberto) | Aniline point calculator</title>
-  <meta name="description" content="Калькулятор прогноза анилиновой точки моторных масел по FTIR (A722), Noack и KV100. Aniline point prediction for motor oils: regression models, prediction intervals, leverage.">
-  <meta name="keywords" content="анилиновая точка, моторное масло, FTIR, Noack, KV100, регрессия, aniline point, motor oil, engine oil, FTIR, regression model, base oil, lubricants">
-  <meta name="author" content="UmbertoKavalli">
-  <meta name="robots" content="index, follow">
-  <link rel="canonical" href="https://umbertokavalli.github.io/Umberto/">
+<title>Прогноз анилиновой точки моторных масел (метод Umberto) | Aniline point calculator</title>
+<meta name="description" content="Калькулятор прогноза анилиновой точки моторных масел по FTIR (A722), Noack и KV100. Aniline point prediction for motor oils: regression models, prediction intervals, leverage.">
+<meta name="keywords" content="анилиновая точка, моторное масло, FTIR, Noack, KV100, регрессия, aniline point, motor oil, engine oil, regression model, base oil, lubricants">
+<meta name="author" content="UmbertoKavalli">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://umbertokavalli.github.io/Umberto/">
 
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Прогноз анилиновой точки моторных масел (метод Umberto)">
-  <meta property="og:description" content="Aniline point prediction for motor oils from FTIR A722, Noack and KV100.">
-  <meta property="og:url" content="https://umbertokavalli.github.io/Umberto/">
-  <meta property="og:locale" content="ru_RU">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Прогноз анилиновой точки моторных масел (метод Umberto)">
+<meta property="og:description" content="Aniline point prediction for motor oils from FTIR A722, Noack and KV100.">
+<meta property="og:url" content="https://umbertokavalli.github.io/Umberto/">
+<meta property="og:locale" content="ru_RU">
 
-  <!-- Верификация Google Search Console: раскомментируйте и вставьте свой код
-  <meta name="google-site-verification" content="ваш_код">
-  -->
+<!-- Верификация Google Search Console: раскомментируйте и вставьте свой код
+<meta name="google-site-verification" content="ваш_код">
+-->
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebApplication",
-    "name": "Прогноз анилиновой точки моторных масел (метод Umberto)",
-    "alternateName": "Motor oil aniline point calculator",
-    "url": "https://umbertokavalli.github.io/Umberto/",
-    "sameAs": "https://github.com/UmbertoKavalli/Umberto",
-    "applicationCategory": "ScientificApplication",
-    "inLanguage": "ru",
-    "description": "Прогноз анилиновой точки моторных масел по A722 (FTIR), Noack и KV100. Aniline point prediction for motor oils."
-  }
-  </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Прогноз анилиновой точки моторных масел (метод Umberto)",
+  "alternateName": "Motor oil aniline point calculator",
+  "url": "https://umbertokavalli.github.io/Umberto/",
+  "sameAs": "https://github.com/UmbertoKavalli/Umberto",
+  "applicationCategory": "ScientificApplication",
+  "inLanguage": "ru",
+  "description": "Прогноз анилиновой точки моторных масел по A722 (FTIR), Noack и KV100. Aniline point prediction for motor oils."
+}
+</script>
 
-  <style>
-    body { font-family: system-ui, sans-serif; max-width: 680px; margin: 40px auto; padding: 0 16px; line-height: 1.45; }
-    label { display: block; margin-top: 14px; }
-    input[type=text] { width: 100%; padding: 8px; font-size: 16px; box-sizing: border-box; }
-    .chk { display: flex; gap: 8px; align-items: flex-start; margin-top: 16px; }
-    button { margin-top: 18px; padding: 10px 18px; font-size: 16px; cursor: pointer; }
-    .banner { margin-top: 20px; padding: 10px 14px; border-radius: 6px; font-weight: 600; }
-    .b-ok { background: #e8f5e9; color: #1b5e20; }
-    .b-mid { background: #fff3e0; color: #8a4b00; }
-    .b-bad { background: #ffebee; color: #b00020; }
-    .card { margin-top: 14px; border: 1px solid #ddd; border-radius: 8px; padding: 10px 14px; }
-    .card.best { border: 2px solid #2e7d32; background: #f6fbf6; }
-    .card.best.caveat { border-color: #e08a00; background: #fffaf0; }
-    .card h3 { margin: 0 0 4px; font-size: 17px; }
-    .tag { font-size: 13px; font-weight: 600; margin-left: 8px; }
-    table { border-collapse: collapse; width: 100%; }
-    td { border-bottom: 1px solid #eee; padding: 4px 2px; }
-    td:last-child { text-align: right; font-weight: 600; }
-    .note { color: #666; font-size: 14px; margin-top: 6px; }
-    .sub { color: #555; margin-top: 0; }
-    details { margin-top: 14px; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px; }
-    summary { cursor: pointer; font-weight: 600; }
-    small { color: #666; }
-    footer { margin-top: 28px; padding-top: 14px; border-top: 1px solid #ddd; font-size: 14px; color: #555; }
-    footer a { color: #0b57d0; }
-  </style>
+<style>
+:root {
+  --text: #eaf2ff;
+  --muted: #96a4bf;
+  --line: rgba(150, 180, 255, 0.18);
+  --accent: #62d6ff;
+  --accent2: #8a7dff;
+  --good: #89ffa8;
+  --warn: #ffc56b;
+  --bad: #ff8a9b;
+  --shadow: 0 24px 80px rgba(0,0,0,.45);
+  --radius: 28px;
+}
+* { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  min-height: 100%;
+  background:
+    radial-gradient(circle at 20% 20%, rgba(98,214,255,.15), transparent 26%),
+    radial-gradient(circle at 80% 10%, rgba(138,125,255,.16), transparent 22%),
+    radial-gradient(circle at 50% 100%, rgba(137,255,168,.08), transparent 28%),
+    linear-gradient(180deg, #04050a 0%, #070b12 100%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  overflow-x: hidden;
+}
+.wrap { min-height: 100vh; display: grid; place-items: center; padding: 28px; }
+.card {
+  width: min(1040px, 100%);
+  border: 1px solid rgba(170, 200, 255, 0.14);
+  border-radius: var(--radius);
+  background: linear-gradient(180deg, rgba(17, 23, 37, 0.90), rgba(8, 12, 20, 0.92));
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.card::before {
+  content: "";
+  position: absolute; inset: 0;
+  background:
+    linear-gradient(120deg, rgba(98,214,255,.12), transparent 28%, transparent 72%, rgba(138,125,255,.10)),
+    radial-gradient(circle at top left, rgba(98,214,255,.18), transparent 32%);
+  pointer-events: none;
+}
+.hero {
+  display: grid; grid-template-columns: 1.15fr .85fr; gap: 22px;
+  padding: 28px; border-bottom: 1px solid var(--line);
+  position: relative; z-index: 1;
+}
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 12px; letter-spacing: .22em; text-transform: uppercase;
+  color: var(--muted); margin-bottom: 14px;
+}
+.dot {
+  width: 8px; height: 8px; border-radius: 999px;
+  background: linear-gradient(135deg, var(--accent), var(--accent2));
+  box-shadow: 0 0 18px rgba(98,214,255,.65);
+}
+h1 { margin: 0; font-size: clamp(28px, 5vw, 48px); line-height: 1; letter-spacing: -.04em; }
+.sub { margin: 14px 0 0; max-width: 62ch; color: #c2cde3; line-height: 1.55; font-size: 15px; }
+.sub-en { margin: 8px 0 0; color: var(--muted); font-size: 13px; }
+.sig {
+  display: grid; place-items: center; min-height: 190px;
+  border: 1px solid rgba(170, 200, 255, 0.12); border-radius: 24px;
+  background: linear-gradient(180deg, rgba(8,14,24,.55), rgba(10,16,28,.22));
+  position: relative; overflow: hidden; padding: 10px;
+}
+.chart-container { width: 100%; height: 100%; position: relative; min-height: 170px; }
+canvas { width: 100%; height: 100%; display: block; }
+.content {
+  display: grid; grid-template-columns: 1fr 1.05fr; gap: 20px;
+  padding: 28px; position: relative; z-index: 1;
+}
+.panel {
+  border: 1px solid rgba(170, 200, 255, 0.12); border-radius: 24px;
+  background: linear-gradient(180deg, rgba(13, 18, 31, .78), rgba(7, 10, 16, .84));
+  padding: 20px;
+}
+.label {
+  display: block; font-size: 12px; text-transform: uppercase;
+  letter-spacing: .14em; color: var(--muted); margin: 16px 0 8px;
+}
+.label:first-of-type { margin-top: 0; }
+.hint { text-transform: none; letter-spacing: 0; color: #7c8aa6; }
+.field {
+  width: 100%; border: 1px solid rgba(180, 210, 255, 0.18);
+  background: rgba(4, 8, 14, 0.72); color: var(--text);
+  border-radius: 18px; padding: 16px; font-size: 16px; outline: none; transition: .2s ease;
+}
+.field::placeholder { color: #5f6b85; }
+.field:focus { border-color: rgba(98,214,255,.75); box-shadow: 0 0 0 4px rgba(98,214,255,.12); }
+.chk {
+  display: flex; gap: 12px; align-items: flex-start; margin-top: 18px;
+  padding: 14px; border-radius: 18px; border: 1px solid rgba(170,200,255,.12);
+  background: rgba(7, 11, 18, .6); color: #c2cde3; font-size: 14px; line-height: 1.45; cursor: pointer;
+}
+.chk input { margin-top: 3px; accent-color: #62d6ff; width: 18px; height: 18px; }
+.btn {
+  margin-top: 18px; width: 100%; padding: 16px; font-size: 16px; font-weight: 700;
+  color: #04121c; border: 0; border-radius: 18px; cursor: pointer;
+  background: linear-gradient(90deg, #62d6ff, #8a7dff);
+  box-shadow: 0 10px 30px rgba(98,214,255,.22); transition: transform .15s ease, box-shadow .15s ease;
+}
+.btn:hover { transform: translateY(-1px); box-shadow: 0 14px 36px rgba(98,214,255,.3); }
+.warn-banner {
+  margin-top: 16px; padding: 12px 14px; border-radius: 16px; font-size: 13px; line-height: 1.5;
+  color: #ffd9a0; background: rgba(255,197,107,.08); border: 1px solid rgba(255,197,107,.28);
+}
+.result { display: grid; gap: 14px; align-content: start; }
+.banner { padding: 12px 16px; border-radius: 16px; font-weight: 600; font-size: 14px; line-height: 1.45; border: 1px solid; }
+.b-ok { color: var(--good); background: rgba(137,255,168,.08); border-color: rgba(137,255,168,.3); }
+.b-mid { color: var(--warn); background: rgba(255,197,107,.08); border-color: rgba(255,197,107,.3); }
+.b-bad { color: var(--bad); background: rgba(255,138,155,.08); border-color: rgba(255,138,155,.3); }
+.result-card {
+  border-radius: 24px; padding: 22px; border: 1px solid rgba(98,214,255,.16);
+  background:
+    radial-gradient(circle at top right, rgba(98,214,255,.10), transparent 28%),
+    radial-gradient(circle at bottom left, rgba(137,255,168,.09), transparent 26%),
+    linear-gradient(180deg, rgba(8,13,22,.88), rgba(12,18,31,.92));
+  position: relative; overflow: hidden;
+}
+.result-card.caveat { border-color: rgba(255,197,107,.3); }
+.result-card::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(110deg, transparent 35%, rgba(255,255,255,.07) 50%, transparent 66%);
+  transform: translateX(-120%); animation: shine 5.5s linear infinite; pointer-events: none;
+}
+@keyframes shine { 0% { transform: translateX(-120%); } 45% { transform: translateX(120%); } 100% { transform: translateX(120%); } }
+.rc-title { font-size: 12px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); }
+.big-number {
+  font-size: clamp(46px, 8vw, 78px); font-weight: 800; letter-spacing: -0.06em; line-height: 1; margin: 8px 0 12px;
+  background: linear-gradient(90deg, #fff, #a9f4ff 45%, #c5b8ff 80%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.big-number small { font-size: .35em; letter-spacing: 0; color: var(--muted); -webkit-text-fill-color: var(--muted); margin-left: 6px; }
+.metric-row { display: flex; flex-wrap: wrap; gap: 10px; color: #d7e3fb; font-size: 14px; }
+.chip { padding: 8px 12px; border-radius: 999px; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); }
+.mini {
+  border-radius: 20px; padding: 14px 16px; border: 1px solid rgba(170,200,255,.12);
+  background: rgba(7, 11, 18, .6);
+}
+.mini.best { border-color: rgba(137,255,168,.45); }
+.mini.best.caveat { border-color: rgba(255,197,107,.5); }
+.mini h3 { margin: 0 0 8px; font-size: 15px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tag { font-size: 12px; font-weight: 600; padding: 3px 9px; border-radius: 999px; }
+.tag.ok { color: var(--good); background: rgba(137,255,168,.1); }
+.tag.mid { color: var(--warn); background: rgba(255,197,107,.1); }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+td { border-bottom: 1px solid rgba(170,200,255,.08); padding: 6px 2px; color: #c2cde3; }
+tr:last-child td { border-bottom: 0; }
+td:last-child { text-align: right; font-weight: 600; color: var(--text); }
+.note { color: var(--muted); font-size: 13px; line-height: 1.55; margin-top: 8px; }
+.placeholder { color: var(--muted); font-size: 14px; line-height: 1.55; padding: 8px 2px; }
+.models { padding: 0 28px 8px; position: relative; z-index: 1; }
+details {
+  margin-bottom: 12px; border: 1px solid rgba(170,200,255,.12); border-radius: 20px;
+  background: rgba(7, 11, 18, .55); padding: 4px 18px;
+}
+summary { cursor: pointer; font-weight: 600; padding: 12px 0; list-style-position: inside; }
+details p { margin: 0 0 14px; color: #c2cde3; font-size: 14px; line-height: 1.6; }
+.footer { padding: 8px 28px 28px; color: #91a1c1; font-size: 13px; line-height: 1.6; position: relative; z-index: 1; }
+.footer a { color: var(--accent); text-decoration: none; }
+.footer a:hover { text-decoration: underline; }
+@media (max-width: 920px) {
+  .wrap { padding: 12px; }
+  .hero, .content { grid-template-columns: 1fr; padding: 20px; }
+  .models { padding: 0 20px 8px; }
+  .footer { padding: 8px 20px 24px; }
+  h1 { font-size: 30px; }
+}
+</style>
 </head>
 <body>
-  <h1>Прогноз анилиновой точки моторных масел</h1>
-  <p class="sub" lang="en">Aniline point prediction for motor oils (Umberto method): FTIR A722, Noack volatility, KV100 viscosity.</p>
-  <p>Метод Umberto. Показаны обе модели, A722+Noack и A722+KV100; рекомендованная выделена рамкой.</p>
+<div class="wrap">
+  <div class="card">
 
-  <div class="banner b-mid">Важно: модели применимы только для данных анализов лаборатории УРЦ ТЭиД, полученных на одном образце.</div>
+    <div class="hero">
+      <div>
+        <div class="eyebrow"><span class="dot"></span> Метод Umberto · FTIR</div>
+        <h1>Прогноз анилиновой точки моторных масел</h1>
+        <p class="sub">Введите A722 и Noack и/или KV100. Показаны обе модели, A722+Noack и A722+KV100; рекомендованная выделена рамкой.</p>
+        <p class="sub-en" lang="en">Aniline point prediction for motor oils: FTIR A722, Noack volatility, KV100 viscosity.</p>
+      </div>
+      <div class="sig">
+        <div class="chart-container"><canvas id="chartCanvas"></canvas></div>
+      </div>
+    </div>
 
-  <label>A722 (FTIR-пик при 722 см⁻¹)
-    <input id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
-  </label>
-  <label>Noack, % (10.3, а не 0.103)
-    <input id="noack" type="text" inputmode="decimal" placeholder="например, 10.3">
-  </label>
-  <label>KV100, мм²/с (8.15, а не 0.0815)
-    <input id="kv100" type="text" inputmode="decimal" placeholder="например, 8.15">
-  </label>
-  <label class="chk">
-    <input id="excl" type="checkbox">
-    <span>Масло на эстерах, с алкилированными нафталинами (AN) или полностью синтетическое на 100% GTL/PAO</span>
-  </label>
-  <button onclick="calc()">Рассчитать</button>
+    <div class="content">
+      <div class="panel">
+        <label class="label" for="a722">A722 <span class="hint">(FTIR-пик при 722 см⁻¹)</span></label>
+        <input class="field" id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
 
-  <div id="out"></div>
+        <label class="label" for="noack">Noack, % <span class="hint">(10.3, а не 0.103)</span></label>
+        <input class="field" id="noack" type="text" inputmode="decimal" placeholder="например, 10.3">
 
-  <details>
-    <summary>Модель A722+Noack</summary>
-    <p>Модель прогнозирует анилиновую точку (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и испаряемости Noack, %. Она построена на 23 калибровочных маслах методом линейной регрессии: AP_pred = 71.467 + 52.980 × A722 − 0.745 × Noack. Метрики: R² = 0.955; остаточное СО = 1.09 °C; LOOCV MAE = 0.96 °C; LOOCV RMSE = 1.17 °C. Модель применима для обычных масел на базовых маслах I–III групп: не на регенерированной базе, не на эстерах, без добавления алкилированных нафталинов (AN) и не для полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ ТЭиД на одном образце и лежать в диапазоне калибровки: A722 0.85–1.14; Noack 5.6–14.6%. Максимальный рычаг h₀ в калибровке = 0.352; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный, а при h₀ выше удвоенного максимума модель не применяется.</p>
-  </details>
+        <label class="label" for="kv100">KV100, мм²/с <span class="hint">(8.15, а не 0.0815)</span></label>
+        <input class="field" id="kv100" type="text" inputmode="decimal" placeholder="например, 8.15">
 
-  <details>
-    <summary>Модель A722+KV100</summary>
-    <p>Модель прогнозирует анилиновую точку (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и кинематической вязкости KV100 при 100 °C, мм²/с. Она построена на 27 калибровочных маслах методом множественной линейной регрессии OLS с константой: AP_pred = 37.096 + 75.977 × A722 + 0.306 × KV100. SAE, KV40, VI, CCS, A1600 и Noack в модели не используются. Метрики: R² = 0.939; остаточное СО = 1.65 °C; LOOCV MAE = 1.51 °C; LOOCV RMSE = 1.76 °C. Модель применима для обычных масел на базовых маслах I–III групп, включая низковязкие масла. В калибровке есть один образец на регенерированной базе; поскольку эта база представлена единственной точкой, прогноз для неё следует считать ориентировочным. Модель не предназначена для масел на эстерах, с добавлением алкилированных нафталинов (AN) и для полностью синтетических масел на 100% GTL или PAO. При A722 выше 1.15 линейная зависимость нарушается. Входные параметры должны быть получены из данных лаборатории УРЦ ТЭиД на одном образце и лежать в диапазоне калибровки: A722 0.78–1.14; KV100 5.06–15.11 мм²/с. Нахождение в этих диапазонах по отдельности не гарантирует низкий рычаг: важна и комбинация A722 и KV100. Максимальный рычаг h₀ в калибровке = 0.403; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный, а при h₀ выше удвоенного максимума модель не применяется.</p>
-  </details>
+        <label class="chk">
+          <input id="excl" type="checkbox">
+          <span>Масло на эстерах, с алкилированными нафталинами (AN) или полностью синтетическое на 100% GTL/PAO</span>
+        </label>
 
-  <p><small>PI95 — интервал предсказания для нового индивидуального масла, а не доверительный интервал среднего отклика.</small></p>
+        <button class="btn" onclick="calc()">Рассчитать</button>
 
-  <footer>
-    Подробности о моделях, данные и исходные файлы смотрите в репозитории:
-    <a href="https://github.com/UmbertoKavalli/Umberto" target="_blank" rel="noopener">github.com/UmbertoKavalli/Umberto</a>
-  </footer>
+        <div class="warn-banner">Важно: модели применимы только для данных анализов лаборатории УРЦ ТЭиД, полученных на одном образце.</div>
+      </div>
 
-  <script>
-    const EPS = 1e-7;
-    const MODELS = {
-      'A722+Noack': {
-        beta: [71.4670120642, 52.9796251798, -0.7448792197],
-        s: 1.0909968153, t: 2.0859634473, hmax: 0.3519355044,
-        aR: [0.85, 1.14], xR: [5.6, 14.6], unit: '%',
-        M: [[29.34267601827256, -24.336163924054624, -0.4586197191941958],
-            [-24.336163924054624, 20.708570474470317, 0.33158821422141505],
-            [-0.4586197191941957, 0.33158821422141493, 0.012100398407990006]]
-      },
-      'A722+KV100': {
-        beta: [37.09618249, 75.97657797, 0.30646723],
-        s: 1.6518424209, t: 2.0638985616, hmax: 0.4029152357,
-        aR: [0.78, 1.14], xR: [5.06, 15.11], unit: 'мм²/с',
-        M: [[6.439178957945529, -6.490007413731254, 0.007281389611474144],
-            [-6.490007413731249, 7.3061095899501876, -0.07493284523819056],
-            [0.007281389611473672, -0.07493284523819009, 0.006284780769616128]]
-      }
-    };
-    const STATUS_TEXT = {
-      ok: 'h₀ в норме',
-      caveat: 'h₀ в зоне оговорки: интервал ориентировочный',
-      bad: 'h₀ выше 2× максимума калибровки',
-      none: 'нет значения или вне диапазона калибровки'
-    };
+      <div class="result" id="out">
+        <div class="placeholder">Введите значения и нажмите «Рассчитать»: здесь появятся прогноз, интервал PI95 и рекомендуемая модель.</div>
+      </div>
+    </div>
 
-    function val(id) {
-      const s = document.getElementById(id).value.trim().replace(',', '.');
-      if (s === '') return null;
-      const v = parseFloat(s);
-      return isNaN(v) ? null : v;
-    }
+    <div class="models">
+      <details>
+        <summary>Модель A722+Noack</summary>
+        <p>Модель прогнозирует анилиновую точку (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и испаряемости Noack, %. Она построена на 23 калибровочных маслах методом линейной регрессии: AP_pred = 71.467 + 52.980 × A722 − 0.745 × Noack. Метрики: R² = 0.955; остаточное СО = 1.09 °C; LOOCV MAE = 0.96 °C; LOOCV RMSE = 1.17 °C. Модель применима для обычных масел на первичных базах: не на регенерированной базе, не на эстерах, без добавления алкилированных нафталинов (AN) и не для полностью синтетических масел на 100% GTL или PAO. Входные параметры должны быть получены из данных лаборатории УРЦ ТЭиД на одном образце и лежать в диапазоне калибровки: A722 0.85–1.14; Noack 5.6–14.6%. Максимальный рычаг h₀ в калибровке = 0.352; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный, а при h₀ выше удвоенного максимума модель не применяется.</p>
+      </details>
 
-    function evaluate(name, a, x) {
-      const m = MODELS[name];
-      if (x === null) return { name, status: 'none', missing: true };
-      const v = [1, a, x];
-      const ap = v[0]*m.beta[0] + v[1]*m.beta[1] + v[2]*m.beta[2];
-      let h = 0;
-      for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) h += v[i] * m.M[i][j] * v[j];
-      const delta = m.t * m.s * Math.sqrt(1 + h);
-      const inRange = !(a < m.aR[0] || a > m.aR[1] || x < m.xR[0] || x > m.xR[1]);
-      let status;
-      if (!inRange) status = 'none';
-      else if (h <= m.hmax + EPS) status = 'ok';
-      else if (h <= 2 * m.hmax) status = 'caveat';
-      else status = 'bad';
-      return { name, ap, h, delta, status, hmax: m.hmax, inRange };
-    }
+      <details>
+        <summary>Модель A722+KV100</summary>
+        <p>Модель прогнозирует анилиновую точку (AP_pred) моторного масла по двум входам: интенсивности FTIR-пика A722 (722 см⁻¹) и кинематической вязкости KV100 при 100 °C, мм²/с. Она построена на 27 калибровочных маслах методом множественной линейной регрессии OLS с константой: AP_pred = 37.096 + 75.977 × A722 + 0.306 × KV100. SAE, KV40, VI, CCS, A1600 и Noack в модели не используются. Метрики: R² = 0.939; остаточное СО = 1.65 °C; LOOCV MAE = 1.51 °C; LOOCV RMSE = 1.76 °C. Модель применима для обычных масел на базовых маслах I–III групп, включая низковязкие масла. В калибровке есть один образец на регенерированной базе; поскольку эта база представлена единственной точкой, прогноз для неё следует считать ориентировочным. Модель не предназначена для масел на эстерах, с добавлением алкилированных нафталинов (AN) и для полностью синтетических масел на 100% GTL или PAO. При A722 выше 1.15 линейная зависимость нарушается. Входные параметры должны быть получены из данных лаборатории УРЦ ТЭиД на одном образце и лежать в диапазоне калибровки: A722 0.78–1.14; KV100 5.06–15.11 мм²/с. Нахождение в этих диапазонах по отдельности не гарантирует низкий рычаг: важна и комбинация A722 и KV100. Максимальный рычаг h₀ в калибровке = 0.403; при h₀ выше этого значения интервал предсказания следует воспринимать как ориентировочный, а при h₀ выше удвоенного максимума модель не применяется.</p>
+      </details>
+    </div>
 
-    function decide(N, K) {
-      const n = N.status, k = K.status;
-      if (n === 'ok') return { pick: N, caveat: false, reason: (k === 'ok') ? 'Обе модели допустимы, выбрана A722+Noack: её интервал уже.' : 'Входы Noack в диапазоне, h₀ в норме.' };
-      if (n === 'caveat') {
-        if (k === 'ok') return { pick: K, caveat: false, reason: 'h₀ у A722+Noack в зоне оговорки, а у A722+KV100 в норме.' };
-        if (k === 'caveat') return { pick: null, reason: 'Обе модели в зоне оговорки.' };
-        return { pick: N, caveat: true, reason: 'h₀ у A722+Noack в зоне оговорки, A722+KV100 не подходит.' };
-      }
-      if (n === 'bad') {
-        if (k === 'ok') return { pick: K, caveat: false, reason: 'A722+Noack отклонена (h₀ > 2× максимума), выбрана A722+KV100.' };
-        if (k === 'caveat') return { pick: K, caveat: true, reason: 'A722+Noack отклонена, A722+KV100 в зоне оговорки.' };
-        return { pick: null, reason: 'h₀ вне допустимой зоны, а вторая модель не подходит.' };
-      }
-      if (k === 'ok') return { pick: K, caveat: false, reason: 'Noack нет или вне диапазона, A722+KV100 в норме.' };
-      if (k === 'caveat') return { pick: K, caveat: true, reason: 'Noack нет или вне диапазона, A722+KV100 в зоне оговорки.' };
-      return { pick: null, reason: 'Нет модели с входами в диапазоне калибровки и допустимым h₀.' };
-    }
+    <div class="footer">
+      PI95 — интервал предсказания для нового индивидуального масла, а не доверительный интервал среднего отклика.<br>
+      Подробности о моделях, данные и исходные файлы смотрите в репозитории:
+      <a href="https://github.com/UmbertoKavalli/Umberto" target="_blank" rel="noopener">github.com/UmbertoKavalli/Umberto</a>
+    </div>
 
-    function card(r, d) {
-      const isBest = d.pick && d.pick.name === r.name;
-      const cls = 'card' + (isBest ? ' best' : '') + (isBest && d.caveat ? ' caveat' : '');
-      let tag = '';
-      if (isBest) tag = '<span class="tag" style="color:' + (d.caveat ? '#b26a00' : '#2e7d32') + '">' +
-                        (d.caveat ? '★ рекомендуется, с оговоркой' : '★ рекомендуется') + '</span>';
-      let h = '<div class="' + cls + '"><h3>' + r.name + tag + '</h3>';
-      if (r.missing) return h + '<div class="note">Значение не введено.</div></div>';
-      h += '<table>' +
-        '<tr><td>AP_pred</td><td>' + r.ap.toFixed(2) + ' °C</td></tr>' +
-        '<tr><td>PI95</td><td>' + (r.ap - r.delta).toFixed(2) + ' … ' + (r.ap + r.delta).toFixed(2) + ' °C</td></tr>' +
-        '<tr><td>± Delta95</td><td>' + r.delta.toFixed(2) + ' °C</td></tr>' +
-        '<tr><td>Leverage h₀</td><td>' + r.h.toFixed(4) + ' (макс. ' + r.hmax.toFixed(4) + ')</td></tr>' +
-        '</table><div class="note">' + STATUS_TEXT[r.status] +
-        (r.inRange ? '' : ' (экстраполяция)') + '</div></div>';
-      return h;
-    }
+  </div>
+</div>
 
-    function calc() {
-      const out = document.getElementById('out');
-      const a = val('a722'), n = val('noack'), kv = val('kv100');
-      if (document.getElementById('excl').checked) {
-        out.innerHTML = '<div class="banner b-bad">Модели не применять: эстеры, AN или 100% GTL/PAO.</div>';
-        return;
-      }
-      if (a === null || (n === null && kv === null)) {
-        out.innerHTML = '<div class="banner b-bad">Введите A722 и хотя бы одно из значений: Noack или KV100.</div>';
-        return;
-      }
-      const N = evaluate('A722+Noack', a, n);
-      const K = evaluate('A722+KV100', a, kv);
-      const d = decide(N, K);
+<script>
+const EPS = 1e-7;
+const MODELS = {
+  'A722+Noack': {
+    beta: [71.4670120642, 52.9796251798, -0.7448792197],
+    s: 1.0909968153, t: 2.0859634473, hmax: 0.3519355044,
+    aR: [0.85, 1.14], xR: [5.6, 14.6], unit: '%',
+    M: [[29.34267601827256, -24.336163924054624, -0.4586197191941958],
+        [-24.336163924054624, 20.708570474470317, 0.33158821422141505],
+        [-0.4586197191941957, 0.33158821422141493, 0.012100398407990006]]
+  },
+  'A722+KV100': {
+    beta: [37.09618249, 75.97657797, 0.30646723],
+    s: 1.6518424209, t: 2.0638985616, hmax: 0.4029152357,
+    aR: [0.78, 1.14], xR: [5.06, 15.11], unit: 'мм²/с',
+    M: [[6.439178957945529, -6.490007413731254, 0.007281389611474144],
+        [-6.490007413731249, 7.3061095899501876, -0.07493284523819056],
+        [0.007281389611473672, -0.07493284523819009, 0.006284780769616128]]
+  }
+};
+const STATUS_TEXT = {
+  ok: 'h₀ в норме',
+  caveat: 'h₀ в зоне оговорки: интервал ориентировочный',
+  bad: 'h₀ выше 2× максимума калибровки',
+  none: 'нет значения или вне диапазона калибровки'
+};
 
-      let banner;
-      if (!d.pick) banner = '<div class="banner b-bad">Прогноз не рекомендуется. ' + d.reason + '</div>';
-      else if (d.caveat) banner = '<div class="banner b-mid">Рекомендуется ' + d.pick.name + ' с оговоркой, интервал ориентировочный. ' + d.reason + '</div>';
-      else banner = '<div class="banner b-ok">Рекомендуется ' + d.pick.name + '. ' + d.reason + '</div>';
+function val(id) {
+  const s = document.getElementById(id).value.trim().replace(',', '.');
+  if (s === '') return null;
+  const v = parseFloat(s);
+  return isNaN(v) ? null : v;
+}
 
-      let extra = '';
-      if (d.pick && d.pick.name === 'A722+KV100')
-        extra = '<div class="note">Для масел на регенерированной базе прогноз A722+KV100 ориентировочный.</div>';
+function evaluate(name, a, x) {
+  const m = MODELS[name];
+  if (x === null) return { name, status: 'none', missing: true };
+  const v = [1, a, x];
+  const ap = v[0]*m.beta[0] + v[1]*m.beta[1] + v[2]*m.beta[2];
+  let h = 0;
+  for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) h += v[i] * m.M[i][j] * v[j];
+  const delta = m.t * m.s * Math.sqrt(1 + h);
+  const inRange = !(a < m.aR[0] || a > m.aR[1] || x < m.xR[0] || x > m.xR[1]);
+  let status;
+  if (!inRange) status = 'none';
+  else if (h <= m.hmax + EPS) status = 'ok';
+  else if (h <= 2 * m.hmax) status = 'caveat';
+  else status = 'bad';
+  return { name, ap, h, delta, status, hmax: m.hmax, inRange };
+}
 
-      out.innerHTML = banner + card(N, d) + card(K, d) + extra;
-    }
-  </script>
+function decide(N, K) {
+  const n = N.status, k = K.status;
+  if (n === 'ok') return { pick: N, caveat: false, reason: (k === 'ok') ? 'Обе модели допустимы, выбрана A722+Noack: её интервал уже.' : 'Входы Noack в диапазоне, h₀ в норме.' };
+  if (n === 'caveat') {
+    if (k === 'ok') return { pick: K, caveat: false, reason: 'h₀ у A722+Noack в зоне оговорки, а у A722+KV100 в норме.' };
+    if (k === 'caveat') return { pick: null, reason: 'Обе модели в зоне оговорки.' };
+    return { pick: N, caveat: true, reason: 'h₀ у A722+Noack в зоне оговорки, A722+KV100 не подходит.' };
+  }
+  if (n === 'bad') {
+    if (k === 'ok') return { pick: K, caveat: false, reason: 'A722+Noack отклонена (h₀ > 2× максимума), выбрана A722+KV100.' };
+    if (k === 'caveat') return { pick: K, caveat: true, reason: 'A722+Noack отклонена, A722+KV100 в зоне оговорки.' };
+    return { pick: null, reason: 'h₀ вне допустимой зоны, а вторая модель не подходит.' };
+  }
+  if (k === 'ok') return { pick: K, caveat: false, reason: 'Noack нет или вне диапазона, A722+KV100 в норме.' };
+  if (k === 'caveat') return { pick: K, caveat: true, reason: 'Noack нет или вне диапазона, A722+KV100 в зоне оговорки.' };
+  return { pick: null, reason: 'Нет модели с входами в диапазоне калибровки и допустимым h₀.' };
+}
+
+function bigCard(r, d) {
+  return '<div class="result-card' + (d.caveat ? ' caveat' : '') + '">' +
+    '<div class="rc-title">Рекомендуется ' + r.name + (d.caveat ? ' · с оговоркой' : '') + '</div>' +
+    '<div class="big-number">' + r.ap.toFixed(2) + '<small>°C</small></div>' +
+    '<div class="metric-row">' +
+      '<span class="chip">PI95: <strong>' + (r.ap - r.delta).toFixed(2) + ' … ' + (r.ap + r.delta).toFixed(2) + '</strong></span>' +
+      '<span class="chip">± <strong>' + r.delta.toFixed(2) + '</strong> °C</span>' +
+      '<span class="chip">h₀: <strong>' + r.h.toFixed(4) + '</strong></span>' +
+    '</div></div>';
+}
+
+function miniCard(r, d) {
+  const isBest = d.pick && d.pick.name === r.name;
+  const cls = 'mini' + (isBest ? ' best' : '') + (isBest && d.caveat ? ' caveat' : '');
+  let tag = '';
+  if (isBest) tag = '<span class="tag ' + (d.caveat ? 'mid' : 'ok') + '">' +
+                    (d.caveat ? '★ рекомендуется, с оговоркой' : '★ рекомендуется') + '</span>';
+  let h = '<div class="' + cls + '"><h3>' + r.name + tag + '</h3>';
+  if (r.missing) return h + '<div class="note" style="margin:0">Значение не введено.</div></div>';
+  h += '<table>' +
+    '<tr><td>AP_pred</td><td>' + r.ap.toFixed(2) + ' °C</td></tr>' +
+    '<tr><td>PI95</td><td>' + (r.ap - r.delta).toFixed(2) + ' … ' + (r.ap + r.delta).toFixed(2) + ' °C</td></tr>' +
+    '<tr><td>± Delta95</td><td>' + r.delta.toFixed(2) + ' °C</td></tr>' +
+    '<tr><td>Leverage h₀</td><td>' + r.h.toFixed(4) + ' (макс. ' + r.hmax.toFixed(4) + ')</td></tr>' +
+    '</table><div class="note">' + STATUS_TEXT[r.status] + (r.inRange ? '' : ' (экстраполяция)') + '</div></div>';
+  return h;
+}
+
+/* График интервалов PI95 */
+const canvas = document.getElementById('chartCanvas');
+const ctx = canvas.getContext('2d');
+
+function setupCanvas() {
+  const rect = canvas.parentElement.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = rect.width * dpr;
+  canvas.height = rect.height * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return { w: rect.width, h: rect.height };
+}
+
+let lastResults = null;
+
+function drawChart() {
+  const { w, h } = setupCanvas();
+  ctx.clearRect(0, 0, w, h);
+  ctx.font = '11px Inter, system-ui, sans-serif';
+
+  const items = lastResults ? lastResults.list.filter(r => !r.missing && r.ap !== undefined) : [];
+  if (!items.length) {
+    ctx.fillStyle = '#6f7d99';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Здесь появятся интервалы PI95 моделей', w / 2, h / 2);
+    return;
+  }
+
+  let lo = Math.min(...items.map(r => r.ap - r.delta)) - 2;
+  let hi = Math.max(...items.map(r => r.ap + r.delta)) + 2;
+  const padL = 14, padR = 14, padT = 14, padB = 30;
+  const dw = w - padL - padR;
+  const X = v => padL + (v - lo) / (hi - lo) * dw;
+
+  ctx.strokeStyle = 'rgba(150,180,255,.10)';
+  ctx.fillStyle = '#9aa9c7';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  const step = (hi - lo) > 20 ? 5 : (hi - lo) > 8 ? 2 : 1;
+  for (let v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+    const x = X(v);
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, h - padB); ctx.stroke();
+    ctx.fillText(v + '°', x, h - padB + 8);
+  }
+
+  const rowH = (h - padT - padB) / items.length;
+  items.forEach((r, i) => {
+    const cy = padT + rowH * i + rowH / 2;
+    const isBest = lastResults.pick && lastResults.pick.name === r.name;
+    const col = isBest ? (lastResults.caveat ? '#ffc56b' : '#89ffa8') : '#62d6ff';
+
+    ctx.fillStyle = '#9aa9c7';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'bottom';
+    ctx.fillText(r.name, padL, cy - 10);
+
+    const x1 = X(r.ap - r.delta), x2 = X(r.ap + r.delta);
+    const grad = ctx.createLinearGradient(x1, 0, x2, 0);
+    grad.addColorStop(0, col + '33');
+    grad.addColorStop(0.5, col + '88');
+    grad.addColorStop(1, col + '33');
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    if (ctx.roundRect) ctx.roundRect(x1, cy - 6, x2 - x1, 12, 6); else ctx.rect(x1, cy - 6, x2 - x1, 12);
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.arc(X(r.ap), cy, 6, 0, Math.PI * 2);
+    ctx.fillStyle = '#fff';
+    ctx.shadowColor = col;
+    ctx.shadowBlur = 12;
+    ctx.fill();
+    ctx.shadowBlur = 0;
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = col;
+    ctx.stroke();
+    ctx.lineWidth = 1;
+
+    ctx.fillStyle = '#eaf2ff';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(r.ap.toFixed(1), X(r.ap), cy + 10);
+  });
+}
+
+function calc() {
+  const out = document.getElementById('out');
+  const a = val('a722'), n = val('noack'), kv = val('kv100');
+  if (document.getElementById('excl').checked) {
+    lastResults = null; drawChart();
+    out.innerHTML = '<div class="banner b-bad">Модели не применять: эстеры, AN или 100% GTL/PAO.</div>';
+    return;
+  }
+  if (a === null || (n === null && kv === null)) {
+    lastResults = null; drawChart();
+    out.innerHTML = '<div class="banner b-bad">Введите A722 и хотя бы одно из значений: Noack или KV100.</div>';
+    return;
+  }
+  const N = evaluate('A722+Noack', a, n);
+  const K = evaluate('A722+KV100', a, kv);
+  const d = decide(N, K);
+
+  let banner;
+  if (!d.pick) banner = '<div class="banner b-bad">Прогноз не рекомендуется. ' + d.reason + '</div>';
+  else if (d.caveat) banner = '<div class="banner b-mid">Рекомендуется ' + d.pick.name + ' с оговоркой, интервал ориентировочный. ' + d.reason + '</div>';
+  else banner = '<div class="banner b-ok">Рекомендуется ' + d.pick.name + '. ' + d.reason + '</div>';
+
+  let extra = '';
+  if (d.pick && d.pick.name === 'A722+KV100')
+    extra = '<div class="note">Для масел на регенерированной базе прогноз A722+KV100 ориентировочный.</div>';
+
+  out.innerHTML = banner + (d.pick ? bigCard(d.pick, d) : '') + miniCard(N, d) + miniCard(K, d) + extra;
+
+  lastResults = { list: [N, K], pick: d.pick, caveat: d.caveat };
+  drawChart();
+}
+
+window.addEventListener('resize', drawChart);
+drawChart();
+</script>
 </body>
 </html>
