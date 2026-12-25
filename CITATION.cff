@@ -1,0 +1,19 @@
+cff-version: 1.2.0
+message: "Если вы используете этот калькулятор или модели, пожалуйста, ссылайтесь на него так."
+type: software
+title: "Прогноз анилиновой точки моторных масел (метод Umberto)"
+abstract: "Калькулятор и регрессионные модели прогноза анилиновой точки моторных масел по FTIR-пику A722, испаряемости Noack и вязкости KV100."
+authors:
+  - given-names: "Umberto"
+    alias: "UmbertoKavalli"
+repository-code: "https://github.com/UmbertoKavalli/Umberto"
+url: "https://umbertokavalli.github.io/Umberto/"
+license: MIT
+date-released: 2026-12-25
+keywords:
+  - анилиновая точка
+  - моторные масла
+  - FTIR
+  - Noack
+  - KV100
+  - регрессия
