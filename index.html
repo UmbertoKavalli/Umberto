@@ -116,11 +116,11 @@ canvas { width: 100%; height: 100%; display: block; }
   padding: 20px;
 }
 .label {
-  display: block; font-size: 12px; text-transform: uppercase;
-  letter-spacing: .14em; color: var(--muted); margin: 16px 0 8px;
+  display: block; font-size: 13px;
+  letter-spacing: .02em; color: var(--muted); margin: 16px 0 8px;
 }
 .label:first-of-type { margin-top: 0; }
-.hint { text-transform: none; letter-spacing: 0; color: #7c8aa6; }
+.hint { color: #7c8aa6; }
 .field {
   width: 100%; border: 1px solid rgba(180, 210, 255, 0.18);
   background: rgba(4, 8, 14, 0.72); color: var(--text);
@@ -228,13 +228,13 @@ details p { margin: 0 0 14px; color: #c2cde3; font-size: 14px; line-height: 1.6;
     <div class="content">
       <div class="panel">
         <label class="label" for="a722">A722 <span class="hint">(FTIR-пик при 722 см⁻¹)</span></label>
-        <input class="field" id="a722" type="text" inputmode="decimal" placeholder="например, 1.02">
+        <input class="field" id="a722" type="text" inputmode="decimal" placeholder="например, 1.02" value="1">
 
         <label class="label" for="noack">Noack, % <span class="hint">(10.3, а не 0.103)</span></label>
-        <input class="field" id="noack" type="text" inputmode="decimal" placeholder="например, 10.3">
+        <input class="field" id="noack" type="text" inputmode="decimal" placeholder="например, 10.3" value="13,3">
 
         <label class="label" for="kv100">KV100, мм²/с <span class="hint">(8.15, а не 0.0815)</span></label>
-        <input class="field" id="kv100" type="text" inputmode="decimal" placeholder="например, 8.15">
+        <input class="field" id="kv100" type="text" inputmode="decimal" placeholder="например, 8.15" value="10,77">
 
         <label class="chk">
           <input id="excl" type="checkbox">
@@ -369,7 +369,6 @@ function miniCard(r, d) {
   return h;
 }
 
-/* График интервалов PI95 */
 const canvas = document.getElementById('chartCanvas');
 const ctx = canvas.getContext('2d');
 
@@ -489,6 +488,9 @@ function calc() {
 
 window.addEventListener('resize', drawChart);
 drawChart();
+calc();
 </script>
 </body>
 </html>
+</parameter>
+</invoke>
