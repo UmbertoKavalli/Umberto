@@ -11,7 +11,7 @@
 
 | Модель | Входы | n | s, °C | LOOCV RMSE, °C | Описание |
 |---|---|---|---|---|---|
-| A722+Noack | A722, Noack | 23 | 1.09 | 1.17 | [model-a722-noack.md](docs/model-a722-noack.md) |
-| A722+KV100 | A722, KV100 | 27 | 1.65 | 1.76 | [model-a722-kv100.md](docs/model-a722-kv100.md) |
+| A722+Noack | A722, Noack | 24 | 1.07 | 1.15 | [model-a722-noack.md](docs/model-a722-noack.md) |
+| A722+KV100 | A722, KV100 | 28 | 1.62 | 1.73 | [model-a722-kv100.md](docs/model-a722-kv100.md) |
 
 В каждом файле: формула, метрики, область применения, калибровочные данные, leverage и интервал предсказания, внутренняя проверка LOOCV.
